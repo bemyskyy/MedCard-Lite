@@ -1,0 +1,48 @@
+package com.medcard.backend.service;
+
+import com.medcard.backend.dto.PatientDto;
+import com.medcard.backend.entity.Patient;
+import com.medcard.backend.repository.PatientRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class PatientServiceImpl implements PatientService {
+
+    private final PatientRepository patientRepository;
+
+    @Override
+    public PatientDto createPatient(PatientDto dto) {
+        Patient patient = new Patient();
+        patient.setFirstName(dto.getFirstName());
+        patient.setLastName(dto.getLastName());
+        patient.setMiddleName(dto.getMiddleName());
+        patient.setBirthDate(dto.getBirthDate());
+        patient.setPolicyNumber(dto.getPolicyNumber());
+
+        Patient savedPatient = patientRepository.save(patient);
+
+        return mapToDto(savedPatient);
+    }
+
+    @Override
+    public List<PatientDto> getAllPatients() {
+        return patientRepository.findAll().stream()
+                .map(this::mapToDto)
+                .toList();
+    }
+
+    private PatientDto mapToDto(Patient patient) {
+        PatientDto dto = new PatientDto();
+        dto.setId(patient.getId());
+        dto.setFirstName(patient.getFirstName());
+        dto.setLastName(patient.getLastName());
+        dto.setMiddleName(patient.getMiddleName());
+        dto.setBirthDate(patient.getBirthDate());
+        dto.setPolicyNumber(patient.getPolicyNumber());
+        return dto;
+    }
+}
