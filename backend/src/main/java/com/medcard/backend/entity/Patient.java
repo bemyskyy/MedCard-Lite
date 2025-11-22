@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Entity
 @Table(name = "patients")
@@ -29,4 +30,7 @@ public class Patient {
 
     @Column(unique = true)
     private String policyNumber;
+
+    @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL)
+    private List<Visit> visits;
 }
