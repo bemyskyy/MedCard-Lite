@@ -34,6 +34,13 @@ public class PatientServiceImpl implements PatientService {
                 .toList();
     }
 
+    @Override
+    public List<PatientDto> searchPatients(String lastName, String firstName) {
+        return patientRepository.findByLastNameContainingIgnoreCaseOrFirstNameContainingIgnoreCase(lastName, firstName).stream()
+                .map(this::mapToDto)
+                .toList();
+    }
+
     private PatientDto mapToDto(Patient patient) {
         PatientDto dto = new PatientDto();
         dto.setId(patient.getId());

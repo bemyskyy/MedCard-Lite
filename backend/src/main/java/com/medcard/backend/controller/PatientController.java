@@ -22,4 +22,9 @@ public class PatientController {
     public PatientDto createPatient(@RequestBody PatientDto dto) {
         return patientService.createPatient(dto);
     }
+
+    @GetMapping("/search")
+    public List<PatientDto> searchPatients(@RequestParam String lastName, String firstName) {
+        return patientService.searchPatients(lastName, firstName);
+    }
 }
