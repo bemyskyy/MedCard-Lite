@@ -12,7 +12,6 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 public class Patient {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

@@ -11,7 +11,6 @@ import java.util.List;
 @RequestMapping("/api/patients")
 @RequiredArgsConstructor
 public class PatientController {
-
     private final PatientService patientService;
 
     @GetMapping
