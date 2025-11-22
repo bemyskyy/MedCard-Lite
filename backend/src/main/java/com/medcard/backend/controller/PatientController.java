@@ -3,10 +3,7 @@ package com.medcard.backend.controller;
 import com.medcard.backend.dto.PatientDto;
 import com.medcard.backend.service.PatientService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -22,6 +19,7 @@ public class PatientController {
         return patientService.getAllPatients();
     }
 
+    @PostMapping
     public PatientDto createPatient(@RequestBody PatientDto dto) {
         return patientService.createPatient(dto);
     }
