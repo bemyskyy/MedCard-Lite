@@ -27,4 +27,9 @@ public class PatientController {
     public List<PatientDto> searchPatients(@RequestParam String lastName, String firstName) {
         return patientService.searchPatients(lastName, firstName);
     }
+
+    @GetMapping("/{id}")
+    public PatientDto getPatientById(@PathVariable Long id) {
+        return patientService.getPatientById(id);
+    }
 }

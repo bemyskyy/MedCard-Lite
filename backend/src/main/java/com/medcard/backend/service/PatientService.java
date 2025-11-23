@@ -8,4 +8,5 @@ public interface PatientService {
     PatientDto createPatient(PatientDto patientDto);
     List<PatientDto> getAllPatients();
     List<PatientDto> searchPatients(String lastName, String firstName);
+    PatientDto getPatientById(Long id);
 }

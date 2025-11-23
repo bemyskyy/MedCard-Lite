@@ -41,6 +41,13 @@ public class PatientServiceImpl implements PatientService {
                 .toList();
     }
 
+    @Override
+    public PatientDto getPatientById(Long id) {
+        Patient patient = patientRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Patient not found"));
+        return mapToDto(patient);
+    }
+
     private PatientDto mapToDto(Patient patient) {
         PatientDto dto = new PatientDto();
         dto.setId(patient.getId());
