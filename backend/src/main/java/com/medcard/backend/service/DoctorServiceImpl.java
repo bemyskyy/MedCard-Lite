@@ -15,24 +15,30 @@ public class DoctorServiceImpl implements DoctorService {
     private final DoctorRepository doctorRepository;
 
     @Override
-    @Transactional
-    public DoctorDto createDoctor(DoctorDto dto) {
-        Doctor doctor = new Doctor();
-        doctor.setFirstName(dto.getFirstName());
-        doctor.setLastName(dto.getLastName());
-        doctor.setSpecialty(dto.getSpecialty());
-        doctor.setEmail(dto.getEmail());
-
-        Doctor savedDoctor = doctorRepository.save(doctor);
-
-        return mapToDto(savedDoctor);
-    }
-
-    @Override
     public List<DoctorDto> getAllDoctors() {
         return doctorRepository.findAll().stream()
                 .map(this::mapToDto)
                 .toList();
+    }
+
+    @Override
+    public DoctorDto getDoctorProfile(String username) {
+        Doctor doctor = doctorRepository.findByUserUsername(username)
+                .orElseThrow(() -> new RuntimeException("Doctor's profile not found"));
+        return mapToDto(doctor);
+    }
+
+    @Override
+    @Transactional
+    public void updateDoctorProfile(String username, DoctorDto dto) {
+        Doctor doctor = doctorRepository.findByUserUsername(username)
+                .orElseThrow(() -> new RuntimeException("Doctor's profile not found"));
+
+        doctor.setFirstName(dto.getFirstName());
+        doctor.setLastName(dto.getLastName());
+        doctor.setSpecialty(dto.getSpecialty());
+
+        doctorRepository.save(doctor);
     }
 
     private DoctorDto mapToDto(Doctor doctor) {
@@ -41,7 +47,6 @@ public class DoctorServiceImpl implements DoctorService {
         dto.setFirstName(doctor.getFirstName());
         dto.setLastName(doctor.getLastName());
         dto.setSpecialty(doctor.getSpecialty());
-        dto.setEmail(doctor.getEmail());
         return dto;
     }
 }

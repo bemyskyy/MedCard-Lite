@@ -8,5 +8,4 @@ public class DoctorDto {
     private String firstName;
     private String lastName;
     private String specialty;
-    private String email;
 }
