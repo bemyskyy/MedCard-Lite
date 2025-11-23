@@ -7,27 +7,23 @@ import {
 } from '@mui/material';
 import Navbar from '../components/Navbar';
 import api from '../api/axiosConfig';
-
+import dayjs from 'dayjs';
 const PatientDetailsPage = () => {
     const { id } = useParams(); 
-
     const [patient, setPatient] = useState(null);
     const [visits, setVisits] = useState([]);
     const [doctors, setDoctors] = useState([]);
 
-    // Состояние модального окна
     const [open, setOpen] = useState(false);
     const [newVisit, setNewVisit] = useState({
         diagnosis: '',
         treatment: '',
-        doctorId: '' // ID выбранного врача
+        doctorId: ''
     });
 
-    // 1. Загрузка данных
     useEffect(() => {
         const fetchData = async () => {
             try {
-                // Параллельно грузим пациента, его историю и список врачей
                 const [patientRes, visitsRes, doctorsRes] = await Promise.all([
                     api.get(`/patients/${id}`),
                     api.get(`/visits/patient/${id}`),
@@ -44,11 +40,10 @@ const PatientDetailsPage = () => {
         fetchData();
     }, [id]);
 
-    // 2. Создание визита
     const handleCreateVisit = async () => {
         try {
             const visitDto = {
-                patientId: id, // ID текущего пациента
+                patientId: id,
                 doctorId: newVisit.doctorId,
                 diagnosis: newVisit.diagnosis,
                 treatment: newVisit.treatment
@@ -56,7 +51,6 @@ const PatientDetailsPage = () => {
 
             await api.post('/visits', visitDto);
             
-            // Обновляем список визитов без перезагрузки страницы
             const updatedVisits = await api.get(`/visits/patient/${id}`);
             setVisits(updatedVisits.data);
             
@@ -73,12 +67,13 @@ const PatientDetailsPage = () => {
         <>
             <Navbar />
             <Container maxWidth="md" sx={{ mt: 4 }}>
-                {/* Блок информации о пациенте */}
                 <Paper sx={{ p: 3, mb: 4, backgroundColor: '#e3f2fd' }}>
                     <Box display="flex" justifyContent="space-between">
                         <Box>
                             <Typography variant="h4">{patient.lastName} {patient.firstName} {patient.middleName}</Typography>
-                            <Typography variant="body1" color="textSecondary">Дата рождения: {patient.birthDate}</Typography>
+                            <Typography variant="body1" color="textSecondary">
+                                Дата рождения: {dayjs(patient.birthDate).format('DD.MM.YYYY')}
+                            </Typography>
                             <Typography variant="body1" color="textSecondary">Полис ОМС: {patient.policyNumber}</Typography>
                         </Box>
                         <Button variant="contained" color="primary" onClick={() => setOpen(true)} sx={{ height: 50 }}>
@@ -89,7 +84,6 @@ const PatientDetailsPage = () => {
 
                 <Typography variant="h5" gutterBottom>История болезни</Typography>
                 
-                {/* Список визитов (Карточки) */}
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                     {visits.length === 0 ? (
                         <Typography color="textSecondary">Записей пока нет.</Typography>
@@ -101,7 +95,10 @@ const PatientDetailsPage = () => {
                                         <Typography variant="h6" color="primary">
                                             {visit.diagnosis}
                                         </Typography>
-                                        <Chip label={new Date(visit.visitDate).toLocaleDateString()} size="small" />
+                                        <Chip 
+                                            label={dayjs(visit.visitDate).format('DD.MM.YYYY HH:mm')} 
+                                            size="small" 
+                                        />
                                     </Box>
                                     <Typography variant="body2" paragraph>
                                         <strong>Лечение:</strong> {visit.treatment}
@@ -116,12 +113,10 @@ const PatientDetailsPage = () => {
                     )}
                 </Box>
 
-                {/* Модальное окно добавления визита */}
                 <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
                     <DialogTitle>Запись приема</DialogTitle>
                     <DialogContent>
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-                            {/* Выбор врача */}
                             <TextField
                                 select
                                 label="Врач"

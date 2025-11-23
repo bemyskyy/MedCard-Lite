@@ -10,23 +10,27 @@ import SearchIcon from '@mui/icons-material/Search';
 import api from '../api/axiosConfig';
 import Navbar from '../components/Navbar';
 
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs from 'dayjs';
+import 'dayjs/locale/ru';
+
 const PatientsPage = () => {
     const [patients, setPatients] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
-    
     const [open, setOpen] = useState(false);
-
+    
     const navigate = useNavigate();
     
     const [newPatient, setNewPatient] = useState({
         firstName: '',
         lastName: '',
         middleName: '',
-        birthDate: '',
+        birthDate: null,
         policyNumber: ''
     });
 
-    // --- 1. Сначала объявляем функцию ---
     const fetchPatients = async () => {
         try {
             const url = searchQuery ? `/patients/search?query=${searchQuery}` : '/patients';
@@ -37,7 +41,6 @@ const PatientsPage = () => {
         }
     };
 
-    // --- 2. Потом её используем в эффекте ---
     useEffect(() => {
         fetchPatients();
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -48,20 +51,27 @@ const PatientsPage = () => {
     };
 
     const handleCreate = async () => {
+        if (!newPatient.lastName || !newPatient.firstName || !newPatient.birthDate || !newPatient.policyNumber) {
+            alert("Пожалуйста, заполните все обязательные поля!");
+            return;
+        }
+
         try {
-            await api.post('/patients', newPatient);
+            const formattedDate = dayjs(newPatient.birthDate).format('YYYY-MM-DD');
+            
+            await api.post('/patients', { ...newPatient, birthDate: formattedDate });
+            
             setOpen(false);
-            setNewPatient({ firstName: '', lastName: '', middleName: '', birthDate: '', policyNumber: '' });
+            setNewPatient({ firstName: '', lastName: '', middleName: '', birthDate: null, policyNumber: '' });
             fetchPatients();
         } catch (error) {
-            // Исправляем warning: используем переменную error
             console.error("Ошибка создания:", error); 
-            alert("Ошибка при создании. Возможно, такой полис уже есть.");
+            alert(error.response?.data?.message || "Ошибка при создании. Возможно, такой полис уже есть.");
         }
     };
 
     return (
-        <>
+        <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="ru">
             <Navbar />
             <Container maxWidth="lg" sx={{ mt: 4 }}>
                 <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
@@ -109,7 +119,7 @@ const PatientsPage = () => {
                                     <TableCell>{patient.lastName}</TableCell>
                                     <TableCell>{patient.firstName}</TableCell>
                                     <TableCell>{patient.middleName}</TableCell>
-                                    <TableCell>{patient.birthDate}</TableCell>
+                                    <TableCell>{dayjs(patient.birthDate).format('DD.MM.YYYY')}</TableCell>
                                     <TableCell>{patient.policyNumber}</TableCell>
                                     <TableCell>
                                         <Button 
@@ -147,10 +157,14 @@ const PatientsPage = () => {
                                 value={newPatient.middleName} 
                                 onChange={(e) => setNewPatient({...newPatient, middleName: e.target.value})} 
                             />
-                            <TextField label="Дата рождения" type="date" InputLabelProps={{ shrink: true }} required 
-                                value={newPatient.birthDate} 
-                                onChange={(e) => setNewPatient({...newPatient, birthDate: e.target.value})} 
+                            
+                            <DatePicker
+                                label="Дата рождения"
+                                value={newPatient.birthDate}
+                                onChange={(newValue) => setNewPatient({...newPatient, birthDate: newValue})}
+                                slotProps={{ textField: { fullWidth: true, required: true } }}
                             />
+
                             <TextField label="Номер полиса" required 
                                 value={newPatient.policyNumber} 
                                 onChange={(e) => setNewPatient({...newPatient, policyNumber: e.target.value})} 
@@ -163,7 +177,7 @@ const PatientsPage = () => {
                     </DialogActions>
                 </Dialog>
             </Container>
-        </>
+        </LocalizationProvider>
     );
 };
 

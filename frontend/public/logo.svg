@@ -1,0 +1,18 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="cardGradient" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4DD0E1" /> <stop offset="100%" stop-color="#81C784" /> </linearGradient>
+    </defs>
+
+    <rect x="30" y="40" width="140" height="120" rx="20" fill="url(#cardGradient)"  filter="drop-shadow(2px 4px 6px rgba(0,0,0,0.1))"/>
+
+    <path d="M 50 40 L 80 40 L 90 30 L 160 30 C 171 30 170 40 170 40" stroke="white" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.5"/>
+
+    <g transform="translate(100, 100)">
+        <path d="M -30 -15 C -30 -35, -5 -35, 0 -20 C 5 -35, 30 -35, 30 -15 C 30 5, 0 25, 0 35 C 0 25, -30 5, -30 -15 Z" fill="white"/>
+        <rect x="-5" y="-17" width="10" height="24" rx="2" fill="url(#cardGradient)"/>
+        <rect x="-12" y="-10" width="24" height="10" rx="2" fill="url(#cardGradient)"/>
+    </g>
+
+    <text x="100" y="185" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="16" text-anchor="middle" fill="#546E7A">MedCard Lite</text>
+</svg>

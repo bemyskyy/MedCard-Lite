@@ -8,7 +8,7 @@ import {
     Alert, 
     Paper 
 } from '@mui/material';
-import api from '../api/axiosConfig'; // Наш настроенный axios
+import api from '../api/axiosConfig';
 import { useNavigate } from 'react-router-dom';
 
 const LoginPage = () => {
@@ -26,18 +26,12 @@ const LoginPage = () => {
         });
     };
 
-    // src/pages/LoginPage.jsx
-
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
 
         try {
             const response = await api.post('/auth/login', formData);
-            
-            // ИСПРАВЛЕНИЕ ТУТ:
-            // Мы деструктурируем access_token (как приходит с сервера), 
-            // но переименовываем его в переменную token для удобства
             const { access_token: token, role } = response.data;
 
             // Важно: проверяем, что токен реально пришел
@@ -72,7 +66,6 @@ const LoginPage = () => {
                         Вход в систему
                     </Typography>
                     
-                    {/* Если есть ошибка, покажем её */}
                     {error && <Alert severity="error" sx={{ mt: 2, width: '100%' }}>{error}</Alert>}
 
                     <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1, width: '100%' }}>
