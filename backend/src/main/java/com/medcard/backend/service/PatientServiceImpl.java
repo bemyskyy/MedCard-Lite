@@ -4,9 +4,9 @@ import com.medcard.backend.dto.PatientDto;
 import com.medcard.backend.entity.Patient;
 import com.medcard.backend.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -28,17 +28,16 @@ public class PatientServiceImpl implements PatientService {
     }
 
     @Override
-    public List<PatientDto> getAllPatients() {
-        return patientRepository.findAll().stream()
-                .map(this::mapToDto)
-                .toList();
-    }
+    public Page<PatientDto> getAllPatients(String query, Pageable pageable) {
+        Page<Patient> page;
 
-    @Override
-    public List<PatientDto> searchPatients(String lastName, String firstName) {
-        return patientRepository.findByLastNameContainingIgnoreCaseOrFirstNameContainingIgnoreCase(lastName, firstName).stream()
-                .map(this::mapToDto)
-                .toList();
+        if (query != null && !query.isEmpty()) {
+            page = patientRepository.findByLastNameContainingIgnoreCaseOrFirstNameContainingIgnoreCase(query, query, pageable);
+        } else {
+            page = patientRepository.findAll(pageable);
+        }
+
+        return page.map(this::mapToDto);
     }
 
     @Override

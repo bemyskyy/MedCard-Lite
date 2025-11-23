@@ -3,6 +3,10 @@ package com.medcard.backend.controller;
 import com.medcard.backend.dto.PatientDto;
 import com.medcard.backend.service.PatientService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,18 +18,18 @@ public class PatientController {
     private final PatientService patientService;
 
     @GetMapping
-    public List<PatientDto> getAllPatients() {
-        return patientService.getAllPatients();
+    public Page<PatientDto> getAllPatients(
+            @RequestParam(required = false) String query,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("lastName").ascending());
+        return patientService.getAllPatients(query, pageable);
     }
 
     @PostMapping
     public PatientDto createPatient(@RequestBody PatientDto dto) {
         return patientService.createPatient(dto);
-    }
-
-    @GetMapping("/search")
-    public List<PatientDto> searchPatients(@RequestParam String lastName, String firstName) {
-        return patientService.searchPatients(lastName, firstName);
     }
 
     @GetMapping("/{id}")
