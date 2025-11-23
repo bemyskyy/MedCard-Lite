@@ -8,6 +8,8 @@ import {
 import Navbar from '../components/Navbar';
 import api from '../api/axiosConfig';
 import dayjs from 'dayjs';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+
 const PatientDetailsPage = () => {
     const { id } = useParams(); 
     const [patient, setPatient] = useState(null);
@@ -61,6 +63,26 @@ const PatientDetailsPage = () => {
         }
     };
 
+    const handleDownloadPdf = async () => {
+        try {
+            const response = await api.get(`/reports/patient/${id}`, {
+                responseType: 'blob', // ВАЖНО: говорим, что ждем файл
+            });
+
+            // Магия JS для скачивания файла из памяти браузера
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `История_${patient.lastName}.pdf`); // Имя файла
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } catch (error) {
+            console.error("Ошибка скачивания:", error);
+            alert("Не удалось скачать файл");
+        }
+    };
+
     if (!patient) return <Typography>Загрузка...</Typography>;
 
     return (
@@ -76,9 +98,19 @@ const PatientDetailsPage = () => {
                             </Typography>
                             <Typography variant="body1" color="textSecondary">Полис ОМС: {patient.policyNumber}</Typography>
                         </Box>
-                        <Button variant="contained" color="primary" onClick={() => setOpen(true)} sx={{ height: 50 }}>
-                            Новый визит
-                        </Button>
+                        <Box display="flex" gap={2}>
+                            <Button 
+                                variant="outlined" 
+                                startIcon={<FileDownloadIcon />}
+                                onClick={handleDownloadPdf}
+                                sx={{ height: 50 }}
+                            >
+                                Скачать выписку
+                            </Button>
+                            <Button variant="contained" color="primary" onClick={() => setOpen(true)} sx={{ height: 50 }}>
+                                Новый визит
+                            </Button>
+                        </Box>
                     </Box>
                 </Paper>
 
