@@ -29,4 +29,19 @@ public class DoctorController {
     public void updateProfile(@AuthenticationPrincipal UserDetails userDetails, @RequestBody DoctorDto dto) {
         doctorService.updateDoctorProfile(userDetails.getUsername(), dto);
     }
+
+    @GetMapping("/{id}")
+    public DoctorDto getDoctorById(@PathVariable Long id) {
+        return doctorService.getDoctorById(id);
+    }
+
+    @PutMapping("/{id}")
+    public void updateDoctor(@PathVariable Long id, @RequestBody DoctorDto dto) {
+        doctorService.updateDoctor(id, dto);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteDoctor(@PathVariable Long id) {
+        doctorService.deleteDoctor(id);
+    }
 }

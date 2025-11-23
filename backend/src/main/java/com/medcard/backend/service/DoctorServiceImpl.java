@@ -3,6 +3,7 @@ package com.medcard.backend.service;
 import com.medcard.backend.dto.DoctorDto;
 import com.medcard.backend.entity.Doctor;
 import com.medcard.backend.repository.DoctorRepository;
+import com.medcard.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +14,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DoctorServiceImpl implements DoctorService {
     private final DoctorRepository doctorRepository;
+    private final UserRepository userRepository;
 
     @Override
     public List<DoctorDto> getAllDoctors() {
@@ -39,6 +41,36 @@ public class DoctorServiceImpl implements DoctorService {
         doctor.setSpecialty(dto.getSpecialty());
 
         doctorRepository.save(doctor);
+    }
+
+    @Override
+    public DoctorDto getDoctorById(Long id) {
+        Doctor doctor = doctorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Doctor not found"));
+        return mapToDto(doctor);
+    }
+
+    @Transactional
+    @Override
+    public void updateDoctor(Long id, DoctorDto dto) {
+        Doctor doctor = doctorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Doctor not found"));
+
+        doctor.setFirstName(dto.getFirstName());
+        doctor.setLastName(dto.getLastName());
+        doctor.setSpecialty(dto.getSpecialty());
+
+        doctorRepository.save(doctor);
+    }
+
+    @Transactional
+    @Override
+    public void deleteDoctor(Long id) {
+        Doctor doctor = doctorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Врач не найден"));
+
+        doctorRepository.delete(doctor);
+        if (doctor.getUser() != null) userRepository.delete(doctor.getUser());
     }
 
     private DoctorDto mapToDto(Doctor doctor) {
