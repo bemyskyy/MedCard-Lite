@@ -15,6 +15,7 @@ const HomePage = () => {
 
     return (
         <>
+        <Navbar />
             <Container>
                 <Box sx={{ mt: 5, textAlign: 'center' }}>
                     <Typography variant="h3" gutterBottom>

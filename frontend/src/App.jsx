@@ -4,6 +4,8 @@ import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
 import PatientsPage from './pages/PatientsPage';
 import PatientDetailsPage from './pages/PatientDetailsPage';
+import ProfilePage from './pages/ProfilePage';
+import DoctorsPage from './pages/DoctorsPage';
 
 const PrivateRoute = ({ children }) => {
     const token = localStorage.getItem('token');
@@ -42,6 +44,9 @@ function App() {
                         </PrivateRoute>
                     } 
                 />
+
+                <Route path="/profile" element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
+                <Route path="/doctors" element={<PrivateRoute><DoctorsPage /></PrivateRoute>} />
             </Routes>
         </Router>
     );

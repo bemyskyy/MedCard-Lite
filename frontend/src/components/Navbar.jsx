@@ -24,7 +24,15 @@ const Navbar = () => {
                     <Button color="inherit" onClick={() => navigate('/patients')}>Пациенты</Button>
                     
                     {role === 'ADMIN' && (
-                        <Button color="inherit" onClick={() => navigate('/doctors')}>Врачи</Button>
+                        <Button color="inherit" onClick={() => navigate('/doctors')}>
+                            Врачи
+                        </Button>
+                    )}
+
+                    {role === 'DOCTOR' && (
+                        <Button color="inherit" onClick={() => navigate('/profile')}>
+                            Мой профиль
+                        </Button>
                     )}
                 </Box>
 
