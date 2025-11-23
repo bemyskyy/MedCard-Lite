@@ -1,15 +1,7 @@
 import React, { useState } from 'react';
-import { 
-    Container, 
-    Box, 
-    Typography, 
-    TextField, 
-    Button, 
-    Alert, 
-    Paper 
-} from '@mui/material';
 import api from '../api/axiosConfig';
 import { useNavigate } from 'react-router-dom';
+import './LoginPage.css'; // Импортируем наши стили
 
 const LoginPage = () => {
     const [formData, setFormData] = useState({
@@ -34,16 +26,12 @@ const LoginPage = () => {
             const response = await api.post('/auth/login', formData);
             const { access_token: token, role } = response.data;
 
-            // Важно: проверяем, что токен реально пришел
-            if (!token) {
-                throw new Error("Токен не получен от сервера");
-            }
+            if (!token) throw new Error("Токен не получен");
 
             localStorage.setItem('token', token);
             localStorage.setItem('role', role);
             localStorage.setItem('username', formData.username);
 
-            console.log("Login success. Role:", role);
             navigate('/'); 
         } catch (err) {
             console.error("Login failed", err);
@@ -52,59 +40,51 @@ const LoginPage = () => {
     };
 
     return (
-        <Container component="main" maxWidth="xs">
-            <Box
-                sx={{
-                    marginTop: 8,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                }}
-            >
-                <Paper elevation={3} sx={{ p: 4, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <Typography component="h1" variant="h5">
-                        Вход в систему
-                    </Typography>
-                    
-                    {error && <Alert severity="error" sx={{ mt: 2, width: '100%' }}>{error}</Alert>}
+        <div className="login-container">
+            <div className="login-card">
+                <div className="login-header">
+                    <h1>MedCard</h1>
+                    <p>Добро пожаловать в систему</p>
+                </div>
 
-                    <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1, width: '100%' }}>
-                        <TextField
-                            margin="normal"
-                            required
-                            fullWidth
+                {error && <div className="error-message">{error}</div>}
+
+                <form onSubmit={handleSubmit}>
+                    <div className="form-group">
+                        <label htmlFor="username">Логин</label>
+                        <input
+                            type="text"
                             id="username"
-                            label="Логин (email)"
                             name="username"
-                            autoComplete="username"
-                            autoFocus
+                            className="form-input"
+                            placeholder="Введите ваш username"
                             value={formData.username}
                             onChange={handleChange}
-                        />
-                        <TextField
-                            margin="normal"
                             required
-                            fullWidth
-                            name="password"
-                            label="Пароль"
+                            autoFocus
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label htmlFor="password">Пароль</label>
+                        <input
                             type="password"
                             id="password"
-                            autoComplete="current-password"
+                            name="password"
+                            className="form-input"
+                            placeholder="••••••••"
                             value={formData.password}
                             onChange={handleChange}
+                            required
                         />
-                        <Button
-                            type="submit"
-                            fullWidth
-                            variant="contained"
-                            sx={{ mt: 3, mb: 2 }}
-                        >
-                            Войти
-                        </Button>
-                    </Box>
-                </Paper>
-            </Box>
-        </Container>
+                    </div>
+
+                    <button type="submit" className="login-btn">
+                        Войти
+                    </button>
+                </form>
+            </div>
+        </div>
     );
 };
 

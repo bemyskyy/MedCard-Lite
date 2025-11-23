@@ -1,30 +1,30 @@
 import React, { useEffect, useState } from 'react';
-import { 
-    Container, Typography, Box, Grid, Paper, Button, Divider, List, ListItem, ListItemText 
-} from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import api from '../api/axiosConfig';
+import './HomePage.css'; // Подключаем стили
 
+// Графики
 import { 
-    BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, 
-    PieChart, Pie, Cell 
+    BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
+    PieChart, Pie, Cell, Legend 
 } from 'recharts';
 
+// Иконки
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import DescriptionIcon from '@mui/icons-material/Description';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+import PieChartIcon from '@mui/icons-material/PieChart';
 
 const HomePage = () => {
     const navigate = useNavigate();
     const username = localStorage.getItem('username');
     const role = localStorage.getItem('role');
 
-    // Состояние для статистики
     const [doctorStats, setDoctorStats] = useState([]);
     const [diagnosisStats, setDiagnosisStats] = useState([]);
 
     useEffect(() => {
-        // Грузим статистику сразу при входе
         const fetchStats = async () => {
             try {
                 const [docsRes, diagRes] = await Promise.all([
@@ -40,81 +40,82 @@ const HomePage = () => {
         fetchStats();
     }, []);
 
-    // Цвета для круговой диаграммы
-    const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
+    const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 
     return (
         <>
             <Navbar />
-            <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-                {/* 1. Приветствие и Быстрые действия */}
-                <Box mb={4}>
-                    <Typography variant="h4" gutterBottom>
-                        Добро пожаловать, {role === 'DOCTOR' ? 'Доктор' : ''} {username}!
-                    </Typography>
-                    <Typography variant="body1" color="textSecondary" paragraph>
-                        Вот сводка по работе клиники на сегодняшний день.
-                    </Typography>
+            
+            <main className="dashboard-container">
+                {/* 1. Заголовок и Кнопки */}
+                <header className="dashboard-header">
+                    <div>
+                        <h1>Добро пожаловать, {role === 'DOCTOR' ? 'Доктор' : ''} {username}!</h1>
+                        <p className="dashboard-subtitle">
+                            Оперативная сводка по работе клиники на сегодня.
+                        </p>
+                    </div>
 
-                    <Grid container spacing={2}>
-                        <Grid item>
-                            <Button 
-                                variant="contained" 
-                                startIcon={<PersonAddIcon />}
-                                onClick={() => navigate('/patients')}
-                            >
-                                Управление пациентами
-                            </Button>
-                        </Grid>
+                    <div className="dashboard-actions">
+                        <button 
+                            className="action-btn btn-primary"
+                            onClick={() => navigate('/patients')}
+                        >
+                            <PersonAddIcon fontSize="small" />
+                            Управление пациентами
+                        </button>
+
                         {role === 'DOCTOR' && (
-                            <Grid item>
-                                <Button 
-                                    variant="outlined" 
-                                    startIcon={<DescriptionIcon />}
-                                    onClick={() => navigate('/profile')}
-                                >
-                                    Мой профиль
-                                </Button>
-                            </Grid>
+                            <button 
+                                className="action-btn btn-outline"
+                                onClick={() => navigate('/profile')}
+                            >
+                                <DescriptionIcon fontSize="small" />
+                                Мой профиль
+                            </button>
                         )}
-                    </Grid>
-                </Box>
+                    </div>
+                </header>
 
-                <Grid container spacing={3}>
-                    {/* 2. Левая колонка - ГРАФИКИ (Занимает 8 частей ширины) */}
-                    <Grid item xs={12} md={8}>
-                        <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column', mb: 3 }}>
-                            <Typography variant="h6" gutterBottom color="primary">
-                                Загруженность врачей (Приемы)
-                            </Typography>
-                            <Box sx={{ height: 300, width: '100%' }}>
-                                <ResponsiveContainer>
+                <div className="dashboard-grid">
+                    {/* 2. Левая колонка - Графики */}
+                    <div className="charts-column">
+                        <div className="dashboard-card">
+                            <h3 className="card-title">
+                                <AssessmentIcon color="primary" />
+                                Загруженность врачей
+                            </h3>
+                            <div className="chart-container">
+                                <ResponsiveContainer width="100%" height="100%">
                                     <BarChart data={doctorStats}>
-                                        <CartesianGrid strokeDasharray="3 3" />
-                                        <XAxis dataKey="label" />
-                                        <YAxis allowDecimals={false} />
-                                        <Tooltip />
-                                        <Bar dataKey="value" name="Пациентов" fill="#1976d2" />
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                        <XAxis dataKey="label" axisLine={false} tickLine={false} />
+                                        <YAxis axisLine={false} tickLine={false} allowDecimals={false} />
+                                        <Tooltip 
+                                            cursor={{fill: '#f3f4f6'}}
+                                            contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)'}}
+                                        />
+                                        <Bar dataKey="value" name="Пациентов" fill="#3b82f6" radius={[4, 4, 0, 0]} />
                                     </BarChart>
                                 </ResponsiveContainer>
-                            </Box>
-                        </Paper>
+                            </div>
+                        </div>
 
-                        <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }}>
-                            <Typography variant="h6" gutterBottom color="primary">
-                                Статистика диагнозов
-                            </Typography>
-                            <Box sx={{ height: 300, width: '100%' }}>
-                                <ResponsiveContainer>
+                        <div className="dashboard-card">
+                            <h3 className="card-title">
+                                <PieChartIcon color="action" />
+                                Топ диагнозов
+                            </h3>
+                            <div className="chart-container">
+                                <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
                                         <Pie
                                             data={diagnosisStats}
                                             cx="50%"
                                             cy="50%"
-                                            labelLine={false}
-                                            label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                                            outerRadius={100}
-                                            fill="#8884d8"
+                                            innerRadius={60}
+                                            outerRadius={80}
+                                            paddingAngle={5}
                                             dataKey="value"
                                             nameKey="label"
                                         >
@@ -123,55 +124,42 @@ const HomePage = () => {
                                             ))}
                                         </Pie>
                                         <Tooltip />
-                                        <Legend />
+                                        <Legend verticalAlign="bottom" height={36}/>
                                     </PieChart>
                                 </ResponsiveContainer>
-                            </Box>
-                        </Paper>
-                    </Grid>
+                            </div>
+                        </div>
+                    </div>
 
-                    {/* 3. Правая колонка - ИНФОРМАЦИЯ/НОВОСТИ (Занимает 4 части ширины) */}
-                    <Grid item xs={12} md={4}>
-                        <Paper sx={{ p: 2, height: '100%' }}>
-                            <Typography variant="h6" gutterBottom>
-                                Новости клиники
-                            </Typography>
-                            <Divider />
-                            <List>
-                                <ListItem>
-                                    <ListItemText 
-                                        primary="Обновление системы" 
-                                        secondary="Добавлена возможность скачивания PDF выписок." 
-                                    />
-                                </ListItem>
-                                <Divider component="li" />
-                                <ListItem>
-                                    <ListItemText 
-                                        primary="Собрание врачей" 
-                                        secondary="В пятницу в 14:00 в конференц-зале." 
-                                    />
-                                </ListItem>
-                                <Divider component="li" />
-                                <ListItem>
-                                    <ListItemText 
-                                        primary="Новые протоколы" 
-                                        secondary="Обновлены протоколы лечения ОРВИ." 
-                                    />
-                                </ListItem>
-                            </List>
-                            
-                            <Box mt={4} p={2} bgcolor="#f5f5f5" borderRadius={2}>
-                                <Typography variant="subtitle2" color="error">
-                                    Важно!
-                                </Typography>
-                                <Typography variant="body2">
-                                    Не забывайте заполнять поле "Полис ОМС" при регистрации новых пациентов.
-                                </Typography>
-                            </Box>
-                        </Paper>
-                    </Grid>
-                </Grid>
-            </Container>
+                    {/* 3. Правая колонка - Новости */}
+                    <aside className="news-column">
+                        <div className="dashboard-card">
+                            <h3 className="card-title">Новости клиники</h3>
+                            <ul className="news-list">
+                                <li className="news-item">
+                                    <span className="news-title">Обновление системы v2.0</span>
+                                    <span className="news-desc">Добавлена возможность скачивания PDF выписок и новый дизайн.</span>
+                                </li>
+                                <li className="news-item">
+                                    <span className="news-title">Собрание персонала</span>
+                                    <span className="news-desc">В пятницу в 14:00, конференц-зал №2.</span>
+                                </li>
+                                <li className="news-item">
+                                    <span className="news-title">Новые протоколы</span>
+                                    <span className="news-desc">Обновлены рекомендации Минздрава по лечению ОРВИ.</span>
+                                </li>
+                            </ul>
+
+                            <div className="alert-box">
+                                <span className="alert-title">⚠️ Важное напоминание</span>
+                                <span className="alert-text">
+                                    При регистрации новых пациентов обязательно проверяйте срок действия полиса ОМС.
+                                </span>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </main>
         </>
     );
 };

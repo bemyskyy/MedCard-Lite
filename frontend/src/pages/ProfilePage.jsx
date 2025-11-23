@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Container, TextField, Button, Box, Typography, Paper, Avatar } from '@mui/material';
-import PersonIcon from '@mui/icons-material/Person';
 import api from '../api/axiosConfig';
 import Navbar from '../components/Navbar';
+import './ProfilePage.css';
+
+// Иконки
+import PersonIcon from '@mui/icons-material/Person';
+import WorkIcon from '@mui/icons-material/Work';
+import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
+import EditIcon from '@mui/icons-material/Edit';
+import SaveIcon from '@mui/icons-material/Save';
+import CancelIcon from '@mui/icons-material/Cancel';
 
 const ProfilePage = () => {
     const [doctor, setDoctor] = useState({
@@ -11,10 +18,11 @@ const ProfilePage = () => {
         specialty: ''
     });
     const [isEditing, setIsEditing] = useState(false);
+    // Для красоты: сохраняем первую букву имени и фамилии
+    const initials = `${doctor.firstName.charAt(0)}${doctor.lastName.charAt(0)}`;
 
     useEffect(() => {
         fetchProfile();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const fetchProfile = async () => {
@@ -30,7 +38,7 @@ const ProfilePage = () => {
         try {
             await api.put('/doctors/profile', doctor);
             setIsEditing(false);
-            alert("Профиль обновлен!");
+            alert("Профиль успешно обновлен!");
         } catch (error) {
             console.error("Ошибка сохранения", error);
         }
@@ -39,60 +47,131 @@ const ProfilePage = () => {
     return (
         <>
             <Navbar />
-            <Container maxWidth="sm" sx={{ mt: 8 }}>
-                <Paper elevation={3} sx={{ p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <Avatar sx={{ m: 1, bgcolor: 'secondary.main', width: 60, height: 60 }}>
-                        <PersonIcon fontSize="large" />
-                    </Avatar>
-                    <Typography component="h1" variant="h5" mb={3}>
-                        Личный кабинет врача
-                    </Typography>
+            <div className="profile-container">
+                <div className="profile-grid">
+                    
+                    {/* ЛЕВАЯ КОЛОНКА: КАРТОЧКА ВРАЧА */}
+                    <div className="profile-card">
+                        <div className="profile-banner"></div>
+                        
+                        <div className="profile-avatar-section">
+                            <div className="profile-avatar">
+                                <div className="avatar-placeholder">
+                                    {initials}
+                                </div>
+                            </div>
+                            
+                            <h2 className="profile-name">
+                                {doctor.lastName} {doctor.firstName}
+                            </h2>
+                            <div className="profile-role">
+                                <MedicalServicesIcon fontSize="small" />
+                                {doctor.specialty || "Не указано"}
+                            </div>
 
-                    <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <TextField
-                            label="Фамилия"
-                            fullWidth
-                            disabled={!isEditing} // Если не редактируем - поле заблокировано
-                            value={doctor.lastName}
-                            onChange={(e) => setDoctor({ ...doctor, lastName: e.target.value })}
-                        />
-                        <TextField
-                            label="Имя"
-                            fullWidth
-                            disabled={!isEditing}
-                            value={doctor.firstName}
-                            onChange={(e) => setDoctor({ ...doctor, firstName: e.target.value })}
-                        />
-                        <TextField
-                            label="Специальность"
-                            fullWidth
-                            disabled={!isEditing}
-                            value={doctor.specialty}
-                            onChange={(e) => setDoctor({ ...doctor, specialty: e.target.value })}
-                        />
+                            <div className="profile-badges">
+                                <span className="badge badge-blue">Врач</span>
+                                <span className="badge badge-green">На смене</span>
+                            </div>
+                        </div>
 
-                        {isEditing ? (
-                            <Box display="flex" gap={2} mt={2}>
-                                <Button variant="contained" fullWidth onClick={handleSave}>
-                                    Сохранить
-                                </Button>
-                                <Button variant="outlined" fullWidth onClick={() => { setIsEditing(false); fetchProfile(); }}>
-                                    Отмена
-                                </Button>
-                            </Box>
-                        ) : (
-                            <Button 
-                                variant="contained" 
-                                fullWidth 
-                                sx={{ mt: 2 }} 
-                                onClick={() => setIsEditing(true)}
-                            >
-                                Редактировать профиль
-                            </Button>
-                        )}
-                    </Box>
-                </Paper>
-            </Container>
+                        <div className="profile-details">
+                            <div className="detail-item">
+                                <span className="detail-label">Кабинет</span>
+                                <span className="detail-value">№ 305 (Главный корпус)</span>
+                            </div>
+
+                            <div className="detail-item">
+                                <span className="detail-label">График работы</span>
+                                <div className="schedule-chips">
+                                    <span className="schedule-chip">Пн</span>
+                                    <span className="schedule-chip">Ср</span>
+                                    <span className="schedule-chip">Пт</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* ПРАВАЯ КОЛОНКА: ФОРМА */}
+                    <div className="profile-form-card">
+                        <div className="form-header">
+                            <WorkIcon color="primary" />
+                            <h2>Личные данные</h2>
+                        </div>
+
+                        <form>
+                            <div className="form-grid">
+                                <div className="input-wrapper">
+                                    <label>Фамилия</label>
+                                    <input
+                                        type="text"
+                                        className="custom-input"
+                                        disabled={!isEditing}
+                                        value={doctor.lastName}
+                                        onChange={(e) => setDoctor({ ...doctor, lastName: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="input-wrapper">
+                                    <label>Имя</label>
+                                    <input
+                                        type="text"
+                                        className="custom-input"
+                                        disabled={!isEditing}
+                                        value={doctor.firstName}
+                                        onChange={(e) => setDoctor({ ...doctor, firstName: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="input-wrapper form-full-width">
+                                    <label>Специальность</label>
+                                    <input
+                                        type="text"
+                                        className="custom-input"
+                                        disabled={!isEditing}
+                                        value={doctor.specialty}
+                                        onChange={(e) => setDoctor({ ...doctor, specialty: e.target.value })}
+                                        placeholder="Например: Хирург"
+                                    />
+                                    {isEditing && (
+                                        <div className="input-helper">Укажите вашу основную специализацию.</div>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="form-actions">
+                                {isEditing ? (
+                                    <>
+                                        <button 
+                                            type="button"
+                                            className="action-btn btn-outline"
+                                            onClick={() => { setIsEditing(false); fetchProfile(); }}
+                                        >
+                                            <CancelIcon fontSize="small" /> Отмена
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            className="action-btn btn-primary"
+                                            onClick={handleSave}
+                                        >
+                                            <SaveIcon fontSize="small" /> Сохранить
+                                        </button>
+                                    </>
+                                ) : (
+                                    <button 
+                                        type="button"
+                                        className="action-btn btn-primary"
+                                        onClick={() => setIsEditing(true)}
+                                    >
+                                        <EditIcon fontSize="small" /> Редактировать
+                                    </button>
+                                )}
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
         </>
     );
 };

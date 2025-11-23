@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { 
-    Container, Typography, Paper, Box, Divider, Button, 
-    Dialog, DialogTitle, DialogContent, DialogActions, 
-    TextField, MenuItem, Card, CardContent, Grid, Chip 
-} from '@mui/material';
 import Navbar from '../components/Navbar';
 import api from '../api/axiosConfig';
 import dayjs from 'dayjs';
+import './PatientDetailsPage.css';
+
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import AddIcon from '@mui/icons-material/Add';
+import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
+import PersonIcon from '@mui/icons-material/Person';
 
 const PatientDetailsPage = () => {
     const { id } = useParams(); 
@@ -42,7 +42,8 @@ const PatientDetailsPage = () => {
         fetchData();
     }, [id]);
 
-    const handleCreateVisit = async () => {
+    const handleCreateVisit = async (e) => {
+        e.preventDefault();
         try {
             const visitDto = {
                 patientId: id,
@@ -60,20 +61,20 @@ const PatientDetailsPage = () => {
             setNewVisit({ diagnosis: '', treatment: '', doctorId: '' });
         } catch (error) {
             console.error("Ошибка при создании визита", error);
+            alert("Не удалось сохранить визит");
         }
     };
 
     const handleDownloadPdf = async () => {
         try {
             const response = await api.get(`/reports/patient/${id}`, {
-                responseType: 'blob', // ВАЖНО: говорим, что ждем файл
+                responseType: 'blob',
             });
 
-            // Магия JS для скачивания файла из памяти браузера
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', `История_${patient.lastName}.pdf`); // Имя файла
+            link.setAttribute('download', `История_${patient.lastName}.pdf`);
             document.body.appendChild(link);
             link.click();
             link.remove();
@@ -83,108 +84,140 @@ const PatientDetailsPage = () => {
         }
     };
 
-    if (!patient) return <Typography>Загрузка...</Typography>;
+    if (!patient) return <div className="loading">Загрузка...</div>;
 
     return (
         <>
             <Navbar />
-            <Container maxWidth="md" sx={{ mt: 4 }}>
-                <Paper sx={{ p: 3, mb: 4, backgroundColor: '#e3f2fd' }}>
-                    <Box display="flex" justifyContent="space-between">
-                        <Box>
-                            <Typography variant="h4">{patient.lastName} {patient.firstName} {patient.middleName}</Typography>
-                            <Typography variant="body1" color="textSecondary">
-                                Дата рождения: {dayjs(patient.birthDate).format('DD.MM.YYYY')}
-                            </Typography>
-                            <Typography variant="body1" color="textSecondary">Полис ОМС: {patient.policyNumber}</Typography>
-                        </Box>
-                        <Box display="flex" gap={2}>
-                            <Button 
-                                variant="outlined" 
-                                startIcon={<FileDownloadIcon />}
-                                onClick={handleDownloadPdf}
-                                sx={{ height: 50 }}
-                            >
-                                Скачать выписку
-                            </Button>
-                            <Button variant="contained" color="primary" onClick={() => setOpen(true)} sx={{ height: 50 }}>
-                                Новый визит
-                            </Button>
-                        </Box>
-                    </Box>
-                </Paper>
-
-                <Typography variant="h5" gutterBottom>История болезни</Typography>
+            <div className="details-container">
                 
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <div className="patient-header-card">
+                    <div className="patient-info">
+                        <h1>{patient.lastName} {patient.firstName} {patient.middleName}</h1>
+                        <div className="patient-meta">
+                            <span className="meta-item">
+                                <span className="meta-label">Дата рождения:</span> 
+                                {dayjs(patient.birthDate).format('DD.MM.YYYY')}
+                            </span>
+                            <span className="meta-item">
+                                <span className="meta-label">Полис ОМС:</span> 
+                                {patient.policyNumber}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div className="header-actions">
+                        <button className="action-btn btn-outline" onClick={handleDownloadPdf}>
+                            <FileDownloadIcon fontSize="small" />
+                            Выписка
+                        </button>
+                        <button className="action-btn btn-primary" onClick={() => setOpen(true)}>
+                            <AddIcon fontSize="small" />
+                            Новый визит
+                        </button>
+                    </div>
+                </div>
+
+                <h2 className="history-title">История болезни</h2>
+                
+                <div className="timeline">
                     {visits.length === 0 ? (
-                        <Typography color="textSecondary">Записей пока нет.</Typography>
+                        <div className="empty-state">
+                            История посещений пуста.
+                        </div>
                     ) : (
                         visits.map((visit) => (
-                            <Card key={visit.id} variant="outlined">
-                                <CardContent>
-                                    <Box display="flex" justifyContent="space-between" mb={1}>
-                                        <Typography variant="h6" color="primary">
+                            <div key={visit.id} className="timeline-item">
+                                <div className="timeline-dot"></div>
+                                <div className="visit-card">
+                                    <div className="visit-header">
+                                        <span className="visit-diagnosis">
+                                            <MedicalServicesIcon fontSize="small" style={{marginRight: '8px', verticalAlign: 'middle'}}/>
                                             {visit.diagnosis}
-                                        </Typography>
-                                        <Chip 
-                                            label={dayjs(visit.visitDate).format('DD.MM.YYYY HH:mm')} 
-                                            size="small" 
-                                        />
-                                    </Box>
-                                    <Typography variant="body2" paragraph>
-                                        <strong>Лечение:</strong> {visit.treatment}
-                                    </Typography>
-                                    <Divider sx={{ my: 1 }} />
-                                    <Typography variant="caption" color="textSecondary">
+                                        </span>
+                                        <span className="visit-date">
+                                            {dayjs(visit.visitDate).format('DD.MM.YYYY HH:mm')}
+                                        </span>
+                                    </div>
+                                    
+                                    <div className="visit-body">
+                                        <span className="treatment-label">Назначенное лечение</span>
+                                        <p className="treatment-text">{visit.treatment}</p>
+                                    </div>
+                                    
+                                    <div className="visit-footer">
+                                        <PersonIcon fontSize="small" color="action" />
                                         Врач: {visit.doctorName}
-                                    </Typography>
-                                </CardContent>
-                            </Card>
+                                    </div>
+                                </div>
+                            </div>
                         ))
                     )}
-                </Box>
+                </div>
 
-                <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
-                    <DialogTitle>Запись приема</DialogTitle>
-                    <DialogContent>
-                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-                            <TextField
-                                select
-                                label="Врач"
-                                required
-                                value={newVisit.doctorId}
-                                onChange={(e) => setNewVisit({...newVisit, doctorId: e.target.value})}
-                            >
-                                {doctors.map((doc) => (
-                                    <MenuItem key={doc.id} value={doc.id}>
-                                        {doc.lastName} {doc.firstName} ({doc.specialty})
-                                    </MenuItem>
-                                ))}
-                            </TextField>
+                {open && (
+                    <div className="modal-overlay" onClick={() => setOpen(false)}>
+                        <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                            <div className="modal-header">
+                                <h2>Запись приема</h2>
+                            </div>
 
-                            <TextField
-                                label="Диагноз"
-                                multiline
-                                rows={2}
-                                value={newVisit.diagnosis}
-                                onChange={(e) => setNewVisit({...newVisit, diagnosis: e.target.value})}
-                            />
-                            <TextField
-                                label="Назначенное лечение"
-                                multiline
-                                rows={4}
-                                value={newVisit.treatment}
-                                onChange={(e) => setNewVisit({...newVisit, treatment: e.target.value})}
-                            />
-                        </Box>
-                    </DialogContent>
-                    <DialogActions>
-                        <Button onClick={() => setOpen(false)}>Отмена</Button>
-                        <Button onClick={handleCreateVisit} variant="contained">Сохранить</Button>
-                    </DialogActions>
-                </Dialog>
-            </Container>
+                            <form onSubmit={handleCreateVisit}>
+                                <div className="form-group">
+                                    <label>Врач</label>
+                                    <select 
+                                        className="custom-select"
+                                        required
+                                        value={newVisit.doctorId}
+                                        onChange={(e) => setNewVisit({...newVisit, doctorId: e.target.value})}
+                                    >
+                                        <option value="" disabled>Выберите врача</option>
+                                        {doctors.map((doc) => (
+                                            <option key={doc.id} value={doc.id}>
+                                                {doc.lastName} {doc.firstName} ({doc.specialty})
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Диагноз</label>
+                                    <input 
+                                        type="text"
+                                        className="custom-input"
+                                        required
+                                        placeholder="Например: ОРВИ"
+                                        value={newVisit.diagnosis}
+                                        onChange={(e) => setNewVisit({...newVisit, diagnosis: e.target.value})}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Назначенное лечение</label>
+                                    <textarea 
+                                        className="custom-textarea"
+                                        rows="4"
+                                        required
+                                        placeholder="Опишите план лечения..."
+                                        value={newVisit.treatment}
+                                        onChange={(e) => setNewVisit({...newVisit, treatment: e.target.value})}
+                                    />
+                                </div>
+
+                                <div className="modal-actions">
+                                    <button type="button" className="action-btn btn-outline" onClick={() => setOpen(false)}>
+                                        Отмена
+                                    </button>
+                                    <button type="submit" className="action-btn btn-primary">
+                                        Сохранить запись
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                )}
+
+            </div>
         </>
     );
 };

@@ -1,0 +1,228 @@
+.patients-container {
+    max-width: 1200px;
+    width: 100%;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.search-wrapper {
+    margin-bottom: 1.5rem;
+    position: relative;
+    max-width: 400px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.5rem;
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+.table-wrapper {
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--nav-border);
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+}
+
+.patients-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.patients-table thead {
+    background-color: #f9fafb;
+    border-bottom: 1px solid var(--nav-border);
+}
+
+.patients-table th {
+    padding: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.patients-table td {
+    padding: 1rem;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--nav-border);
+}
+
+.patients-table tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+.btn-card {
+    padding: 0.4rem 0.8rem;
+    background-color: transparent;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    color: var(--text-main);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-card:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background-color: #eff6ff;
+}
+
+/* --- КАСТОМНАЯ ПАГИНАЦИЯ --- */
+.pagination-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--nav-border);
+    background-color: var(--card-bg);
+}
+
+.pagination-info {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.page-btn {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--input-border);
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--text-main);
+}
+
+.page-btn:disabled {
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+    border-color: #e5e7eb;
+}
+
+.page-btn:not(:disabled):hover {
+    background-color: #f9fafb;
+    border-color: #9ca3af;
+}
+
+.rows-select {
+    padding: 0.4rem;
+    border-radius: 6px;
+    border: 1px solid var(--input-border);
+    color: var(--text-main);
+    margin-left: 0.5rem;
+    cursor: pointer;
+}
+
+.react-datepicker-wrapper {
+    width: 100%;
+}
+
+.react-datepicker {
+    font-family: 'Inter', sans-serif !important;
+    border: 1px solid var(--nav-border) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
+    overflow: hidden;
+}
+
+.react-datepicker__header {
+    background-color: #f9fafb !important;
+    border-bottom: 1px solid var(--nav-border) !important;
+}
+
+.react-datepicker__day--selected, 
+.react-datepicker__day--keyboard-selected {
+    background-color: var(--primary-color) !important;
+    border-radius: 50% !important;
+    color: white !important;
+}
+
+.react-datepicker__day:hover {
+    background-color: #eff6ff !important;
+    border-radius: 50% !important;
+}
+
+.react-datepicker__navigation-icon::before {
+    border-color: var(--text-secondary) !important;
+}
+
+.react-datepicker__year-read-view--down-arrow,
+.react-datepicker__month-read-view--down-arrow {
+    border-top-color: var(--text-secondary) !important;
+}
+
+.react-datepicker__input-container input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    font-size: 1rem;
+    color: var(--text-main);
+    background: #fff;
+    outline: none;
+    box-sizing: border-box;
+    transition: all 0.2s;
+}
+
+.react-datepicker__input-container input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.custom-input.error {
+    border-color: var(--error-text);
+    background-color: #fef2f2;
+}
+
+.error-message-small {
+    color: var(--error-text);
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    display: block;
+}

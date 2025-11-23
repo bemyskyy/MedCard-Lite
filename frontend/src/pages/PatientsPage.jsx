@@ -1,42 +1,46 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-    Container, Typography, TextField, Button, Table, TableBody, 
-    TableCell, TableContainer, TableHead, TableRow, Paper, 
-    Dialog, DialogTitle, DialogContent, DialogActions, Box,
-    TablePagination // <--- Импортируем пагинатор
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import SearchIcon from '@mui/icons-material/Search';
 import api from '../api/axiosConfig';
 import Navbar from '../components/Navbar';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
-import 'dayjs/locale/ru';
+import './PatientsPage.css';
+
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import { registerLocale } from  "react-datepicker";
+import ru from 'date-fns/locale/ru';
+
+import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+
+registerLocale('ru', ru);
 
 const PatientsPage = () => {
-    // Данные
     const [patients, setPatients] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
     
-    // Пагинация
-    const [page, setPage] = useState(0); // Текущая страница (начинается с 0)
-    const [rowsPerPage, setRowsPerPage] = useState(10); // Размер страницы
-    const [totalElements, setTotalElements] = useState(0); // Всего записей в базе
+    const [page, setPage] = useState(0); 
+    const [rowsPerPage, setRowsPerPage] = useState(10);
+    const [totalElements, setTotalElements] = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
 
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();
     
     const [newPatient, setNewPatient] = useState({
-        firstName: '', lastName: '', middleName: '', birthDate: null, policyNumber: ''
+        firstName: '', 
+        lastName: '', 
+        middleName: '', 
+        birthDate: null, 
+        policyNumber: ''
     });
 
-    // --- УМНАЯ ЗАГРУЗКА ДАННЫХ ---
+    const [errors, setErrors] = useState({});
+
     const fetchPatients = async () => {
         try {
-            // Формируем URL с параметрами: ?page=0&size=10&query=Иванов
             const params = {
                 page: page,
                 size: rowsPerPage,
@@ -47,156 +51,273 @@ const PatientsPage = () => {
 
             const response = await api.get('/patients', { params });
             
-            // Spring Page возвращает: { content: [...], totalElements: 100, ... }
             setPatients(response.data.content);
             setTotalElements(response.data.totalElements);
+            setTotalPages(response.data.totalPages);
         } catch (error) {
             console.error("Ошибка загрузки пациентов", error);
         }
     };
 
-    // --- ЭФФЕКТ: РЕАЛЬНОЕ ВРЕМЯ + DEBOUNCE ---
     useEffect(() => {
-        // Создаем таймер: если пользователь не печатает 500мс, делаем запрос
         const delayDebounceFn = setTimeout(() => {
             fetchPatients();
         }, 500);
-
-        // Если пользователь нажал кнопку до истечения таймера, очищаем его
         return () => clearTimeout(delayDebounceFn);
-        
-        // Перезапускаем эффект, если изменился поиск или страница
+        // eslint-disable-next-line
     }, [searchQuery, page, rowsPerPage]);
 
-
-    // Обработчик смены страницы
-    const handleChangePage = (event, newPage) => {
-        setPage(newPage);
-    };
-
-    // Обработчик смены кол-ва строк на странице
-    const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0); // Сбрасываем на первую страницу
-    };
-
-    // Сброс поиска
     const handleSearchChange = (e) => {
         setSearchQuery(e.target.value);
-        setPage(0); // При новом поиске всегда идем на 1 страницу
+        setPage(0);
     };
 
-    const handleCreate = async () => {
-        if (!newPatient.lastName || !newPatient.firstName || !newPatient.birthDate || !newPatient.policyNumber) {
-            alert("Пожалуйста, заполните все обязательные поля!");
-            return;
+    const validateForm = () => {
+        let tempErrors = {};
+        let isValid = true;
+
+        if (!newPatient.lastName.trim()) {
+            tempErrors.lastName = "Фамилия обязательна";
+            isValid = false;
+        } else if (/\d/.test(newPatient.lastName)) {
+            tempErrors.lastName = "Фамилия не должна содержать цифры";
+            isValid = false;
         }
+
+        if (!newPatient.firstName.trim()) {
+            tempErrors.firstName = "Имя обязательно";
+            isValid = false;
+        } else if (/\d/.test(newPatient.firstName)) {
+            tempErrors.firstName = "Имя не должно содержать цифры";
+            isValid = false;
+        }
+
+        if (!newPatient.birthDate) {
+            tempErrors.birthDate = "Дата рождения обязательна";
+            isValid = false;
+        }
+
+        if (!newPatient.policyNumber.trim()) {
+            tempErrors.policyNumber = "Полис обязателен";
+            isValid = false;
+        } else if (!/^\d+$/.test(newPatient.policyNumber)) {
+            tempErrors.policyNumber = "Полис должен состоять только из цифр";
+            isValid = false;
+        }
+
+        setErrors(tempErrors);
+        return isValid;
+    };
+
+    const handleCreate = async (e) => {
+        e.preventDefault();
+        
+        if (!validateForm()) {
+            return; 
+        }
+
         try {
             const formattedDate = dayjs(newPatient.birthDate).format('YYYY-MM-DD');
+            
             await api.post('/patients', { ...newPatient, birthDate: formattedDate });
+            
             setOpen(false);
             setNewPatient({ firstName: '', lastName: '', middleName: '', birthDate: null, policyNumber: '' });
+            setErrors({});
             fetchPatients();
         } catch (error) {
-            console.error("Ошибка создания:", error); 
+            console.error(error);
             alert(error.response?.data?.message || "Ошибка при создании.");
         }
     };
 
+    const handleInputChange = (field, value) => {
+        setNewPatient({ ...newPatient, [field]: value });
+        if (errors[field]) {
+            setErrors({ ...errors, [field]: null });
+        }
+    };
+
     return (
-        <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="ru">
+        <>
             <Navbar />
-            <Container maxWidth="lg" sx={{ mt: 4 }}>
-                <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-                    <Typography variant="h4">Пациенты</Typography>
-                    <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpen(true)}>
+            
+            <div className="patients-container">
+                <div className="page-header">
+                    <h1>Пациенты</h1>
+                    <button className="action-btn btn-primary" onClick={() => setOpen(true)}>
+                        <AddIcon fontSize="small" />
                         Добавить пациента
-                    </Button>
-                </Box>
+                    </button>
+                </div>
 
-                {/* Поиск теперь работает автоматически при вводе */}
-                <Box mb={3}>
-                    <TextField 
-                        label="Поиск по фамилии или имени..." 
-                        variant="outlined" 
-                        fullWidth 
+                <div className="search-wrapper">
+                    <SearchIcon className="search-icon" fontSize="small" />
+                    <input 
+                        type="text" 
+                        className="search-input"
+                        placeholder="Поиск по фамилии или имени..."
                         value={searchQuery}
-                        onChange={handleSearchChange} // Сразу обновляем стейт и запускаем useEffect
-                        InputProps={{
-                            endAdornment: <SearchIcon color="action" />
-                        }}
+                        onChange={handleSearchChange}
                     />
-                </Box>
+                </div>
 
-                <TableContainer component={Paper}>
-                    <Table>
-                        <TableHead>
-                            <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
-                                <TableCell>ID</TableCell>
-                                <TableCell>Фамилия</TableCell>
-                                <TableCell>Имя</TableCell>
-                                <TableCell>Отчество</TableCell>
-                                <TableCell>Дата рождения</TableCell>
-                                <TableCell>Полис ОМС</TableCell>
-                                <TableCell>Действия</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
+                <div className="table-wrapper">
+                    <table className="patients-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Фамилия</th>
+                                <th>Имя</th>
+                                <th>Отчество</th>
+                                <th>Дата рождения</th>
+                                <th>Полис ОМС</th>
+                                <th style={{textAlign: 'right'}}>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
                             {patients.map((patient) => (
-                                <TableRow key={patient.id} hover>
-                                    <TableCell>{patient.id}</TableCell>
-                                    <TableCell>{patient.lastName}</TableCell>
-                                    <TableCell>{patient.firstName}</TableCell>
-                                    <TableCell>{patient.middleName}</TableCell>
-                                    <TableCell>{dayjs(patient.birthDate).format('DD.MM.YYYY')}</TableCell>
-                                    <TableCell>{patient.policyNumber}</TableCell>
-                                    <TableCell>
-                                        <Button size="small" variant="outlined" onClick={() => navigate(`/patients/${patient.id}`)}>
+                                <tr key={patient.id}>
+                                    <td>#{patient.id}</td>
+                                    <td style={{fontWeight: 500}}>{patient.lastName}</td>
+                                    <td>{patient.firstName}</td>
+                                    <td>{patient.middleName}</td>
+                                    <td>{dayjs(patient.birthDate).format('DD.MM.YYYY')}</td>
+                                    <td>{patient.policyNumber}</td>
+                                    <td style={{textAlign: 'right'}}>
+                                        <button 
+                                            className="btn-card"
+                                            onClick={() => navigate(`/patients/${patient.id}`)}
+                                        >
                                             Карта
-                                        </Button>
-                                    </TableCell>
-                                </TableRow>
+                                        </button>
+                                    </td>
+                                </tr>
                             ))}
                             {patients.length === 0 && (
-                                <TableRow>
-                                    <TableCell colSpan={7} align="center">Пациенты не найдены</TableCell>
-                                </TableRow>
+                                <tr>
+                                    <td colSpan="7" style={{textAlign: 'center', padding: '2rem', color: '#9ca3af'}}>
+                                        Пациенты не найдены
+                                    </td>
+                                </tr>
                             )}
-                        </TableBody>
-                    </Table>
-                    
-                    {/* --- КОМПОНЕНТ ПАГИНАЦИИ --- */}
-                    <TablePagination
-                        component="div"
-                        count={totalElements} // Сколько всего записей в базе
-                        page={page} // Текущая страница
-                        onPageChange={handleChangePage}
-                        rowsPerPage={rowsPerPage}
-                        onRowsPerPageChange={handleChangeRowsPerPage}
-                        rowsPerPageOptions={[5, 10, 25]} // Варианты выбора
-                        labelRowsPerPage="Строк на странице:"
-                    />
-                </TableContainer>
+                        </tbody>
+                    </table>
 
-                <Dialog open={open} onClose={() => setOpen(false)}>
-                   {/* ... Твой код диалога (без изменений) ... */}
-                   <DialogTitle>Новый пациент</DialogTitle>
-                    <DialogContent>
-                        <Box component="form" sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1, minWidth: 400 }}>
-                            <TextField label="Фамилия" required value={newPatient.lastName} onChange={(e) => setNewPatient({...newPatient, lastName: e.target.value})} />
-                            <TextField label="Имя" required value={newPatient.firstName} onChange={(e) => setNewPatient({...newPatient, firstName: e.target.value})} />
-                            <TextField label="Отчество" value={newPatient.middleName} onChange={(e) => setNewPatient({...newPatient, middleName: e.target.value})} />
-                            <DatePicker label="Дата рождения" value={newPatient.birthDate} onChange={(newValue) => setNewPatient({...newPatient, birthDate: newValue})} slotProps={{ textField: { fullWidth: true, required: true } }} />
-                            <TextField label="Номер полиса" required value={newPatient.policyNumber} onChange={(e) => setNewPatient({...newPatient, policyNumber: e.target.value})} />
-                        </Box>
-                    </DialogContent>
-                    <DialogActions>
-                        <Button onClick={() => setOpen(false)}>Отмена</Button>
-                        <Button onClick={handleCreate} variant="contained">Создать</Button>
-                    </DialogActions>
-                </Dialog>
-            </Container>
-        </LocalizationProvider>
+                    <div className="pagination-wrapper">
+                        <div className="pagination-info">
+                            Всего: {totalElements} | Страница {page + 1} из {totalPages || 1}
+                            <select 
+                                className="rows-select" 
+                                value={rowsPerPage} 
+                                onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(0); }}
+                            >
+                                <option value={5}>5 строк</option>
+                                <option value={10}>10 строк</option>
+                                <option value={25}>25 строк</option>
+                            </select>
+                        </div>
+                        <div className="pagination-controls">
+                            <button 
+                                className="page-btn" 
+                                disabled={page === 0}
+                                onClick={() => setPage(p => p - 1)}
+                            >
+                                <ChevronLeftIcon fontSize="small" style={{verticalAlign: 'middle'}}/>
+                            </button>
+                            <button 
+                                className="page-btn" 
+                                disabled={page >= totalPages - 1}
+                                onClick={() => setPage(p => p + 1)}
+                            >
+                                <ChevronRightIcon fontSize="small" style={{verticalAlign: 'middle'}}/>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {open && (
+                    <div className="modal-overlay" onClick={() => setOpen(false)}>
+                        <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                            <div className="modal-header">
+                                <h2>Новый пациент</h2>
+                            </div>
+
+                            <form onSubmit={handleCreate}>
+                                <div className="form-group">
+                                    <label>Фамилия</label>
+                                    <input 
+                                        type="text" 
+                                        className={`custom-input ${errors.lastName ? 'error' : ''}`}
+                                        value={newPatient.lastName} 
+                                        onChange={(e) => handleInputChange('lastName', e.target.value)} 
+                                    />
+                                    {errors.lastName && <span className="error-message-small">{errors.lastName}</span>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Имя</label>
+                                    <input 
+                                        type="text" 
+                                        className={`custom-input ${errors.firstName ? 'error' : ''}`}
+                                        value={newPatient.firstName} 
+                                        onChange={(e) => handleInputChange('firstName', e.target.value)} 
+                                    />
+                                    {errors.firstName && <span className="error-message-small">{errors.firstName}</span>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Отчество</label>
+                                    <input 
+                                        type="text" 
+                                        className="custom-input" 
+                                        value={newPatient.middleName} 
+                                        onChange={(e) => handleInputChange('middleName', e.target.value)} 
+                                    />
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>Дата рождения</label>
+                                    <DatePicker 
+                                        selected={newPatient.birthDate} 
+                                        onChange={(date) => handleInputChange('birthDate', date)}
+                                        dateFormat="dd.MM.yyyy"
+                                        locale="ru"
+                                        placeholderText="ДД.ММ.ГГГГ"
+                                        showYearDropdown
+                                        scrollableYearDropdown
+                                        yearDropdownItemNumber={100}
+                                        className={`custom-input ${errors.birthDate ? 'error' : ''}`}
+                                    />
+                                    {errors.birthDate && <span className="error-message-small">{errors.birthDate}</span>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Номер полиса</label>
+                                    <input 
+                                        type="text" 
+                                        className={`custom-input ${errors.policyNumber ? 'error' : ''}`}
+                                        value={newPatient.policyNumber} 
+                                        onChange={(e) => handleInputChange('policyNumber', e.target.value)} 
+                                        placeholder="Только цифры"
+                                    />
+                                    {errors.policyNumber && <span className="error-message-small">{errors.policyNumber}</span>}
+                                </div>
+
+                                <div className="modal-actions">
+                                    <button type="button" className="action-btn btn-outline" onClick={() => setOpen(false)}>
+                                        Отмена
+                                    </button>
+                                    <button type="submit" className="action-btn btn-primary">
+                                        Создать
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </>
     );
 };
 
