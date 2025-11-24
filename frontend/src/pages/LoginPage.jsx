@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import api from '../api/axiosConfig';
 import { useNavigate } from 'react-router-dom';
-import './LoginPage.css'; // Импортируем наши стили
+import './LoginPage.css';
 
 const LoginPage = () => {
     const [formData, setFormData] = useState({

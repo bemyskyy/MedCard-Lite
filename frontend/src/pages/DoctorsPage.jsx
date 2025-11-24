@@ -23,6 +23,7 @@ const DoctorsPage = () => {
     });
 
     useEffect(() => {
+        // eslint-disable-next-line
         fetchDoctors();
     }, []);
 
@@ -89,7 +90,6 @@ const DoctorsPage = () => {
             <Navbar />
             
             <div className="doctors-container">
-                {/* Заголовок и кнопка */}
                 <div className="page-header">
                     <h1>Управление врачами</h1>
                     <button className="action-btn btn-primary" onClick={handleOpenCreate}>
@@ -98,7 +98,6 @@ const DoctorsPage = () => {
                     </button>
                 </div>
 
-                {/* Таблица */}
                 <div className="table-wrapper">
                     <table className="doctors-table">
                         <thead>
@@ -148,7 +147,6 @@ const DoctorsPage = () => {
                     </table>
                 </div>
 
-                {/* Модальное окно (Overlay) */}
                 {open && (
                     <div className="modal-overlay" onClick={() => setOpen(false)}>
                         <div className="modal-content" onClick={(e) => e.stopPropagation()}>

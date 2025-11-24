@@ -3,8 +3,6 @@ import api from '../api/axiosConfig';
 import Navbar from '../components/Navbar';
 import './ProfilePage.css';
 
-// Иконки
-import PersonIcon from '@mui/icons-material/Person';
 import WorkIcon from '@mui/icons-material/Work';
 import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
 import EditIcon from '@mui/icons-material/Edit';
@@ -18,10 +16,10 @@ const ProfilePage = () => {
         specialty: ''
     });
     const [isEditing, setIsEditing] = useState(false);
-    // Для красоты: сохраняем первую букву имени и фамилии
     const initials = `${doctor.firstName.charAt(0)}${doctor.lastName.charAt(0)}`;
 
     useEffect(() => {
+        // eslint-disable-next-line
         fetchProfile();
     }, []);
 
@@ -50,7 +48,6 @@ const ProfilePage = () => {
             <div className="profile-container">
                 <div className="profile-grid">
                     
-                    {/* ЛЕВАЯ КОЛОНКА: КАРТОЧКА ВРАЧА */}
                     <div className="profile-card">
                         <div className="profile-banner"></div>
                         
@@ -92,7 +89,6 @@ const ProfilePage = () => {
                         </div>
                     </div>
 
-                    {/* ПРАВАЯ КОЛОНКА: ФОРМА */}
                     <div className="profile-form-card">
                         <div className="form-header">
                             <WorkIcon color="primary" />

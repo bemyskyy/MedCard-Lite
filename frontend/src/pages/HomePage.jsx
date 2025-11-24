@@ -2,15 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import api from '../api/axiosConfig';
-import './HomePage.css'; // Подключаем стили
+import './HomePage.css';
 
-// Графики
 import { 
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
     PieChart, Pie, Cell, Legend 
 } from 'recharts';
 
-// Иконки
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import DescriptionIcon from '@mui/icons-material/Description';
 import AssessmentIcon from '@mui/icons-material/Assessment';
@@ -47,7 +45,6 @@ const HomePage = () => {
             <Navbar />
             
             <main className="dashboard-container">
-                {/* 1. Заголовок и Кнопки */}
                 <header className="dashboard-header">
                     <div>
                         <h1>Добро пожаловать, {role === 'DOCTOR' ? 'Доктор' : ''} {username}!</h1>
@@ -78,7 +75,6 @@ const HomePage = () => {
                 </header>
 
                 <div className="dashboard-grid">
-                    {/* 2. Левая колонка - Графики */}
                     <div className="charts-column">
                         <div className="dashboard-card">
                             <h3 className="card-title">
@@ -131,7 +127,6 @@ const HomePage = () => {
                         </div>
                     </div>
 
-                    {/* 3. Правая колонка - Новости */}
                     <aside className="news-column">
                         <div className="dashboard-card">
                             <h3 className="card-title">Новости клиники</h3>
