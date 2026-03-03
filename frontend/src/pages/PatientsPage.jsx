@@ -28,16 +28,16 @@ const PatientsPage = () => {
 
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();
-    
+    const [errors, setErrors] = useState({});
+
     const [newPatient, setNewPatient] = useState({
-        firstName: '', 
-        lastName: '', 
-        middleName: '', 
-        birthDate: null, 
+        firstName: '',
+        lastName: '',
+        middleName: '',
+        gender: 'MALE',
+        birthDate: null,
         policyNumber: ''
     });
-
-    const [errors, setErrors] = useState({});
 
     const fetchPatients = async () => {
         try {
@@ -50,7 +50,7 @@ const PatientsPage = () => {
             }
 
             const response = await api.get('/patients', { params });
-            
+
             setPatients(response.data.content);
             setTotalElements(response.data.totalElements);
             setTotalPages(response.data.totalPages);
@@ -92,16 +92,24 @@ const PatientsPage = () => {
             isValid = false;
         }
 
+        if (!newPatient.gender) {
+            tempErrors.gender = "Укажите пол";
+            isValid = false;
+        }
+
         if (!newPatient.birthDate) {
             tempErrors.birthDate = "Дата рождения обязательна";
+            isValid = false;
+        } else if (newPatient.birthDate > new Date()) {
+            tempErrors.birthDate = "Дата рождения не может быть в будущем";
             isValid = false;
         }
 
         if (!newPatient.policyNumber.trim()) {
             tempErrors.policyNumber = "Полис обязателен";
             isValid = false;
-        } else if (!/^\d+$/.test(newPatient.policyNumber)) {
-            tempErrors.policyNumber = "Полис должен состоять только из цифр";
+        } else if (!/^\d{16}$/.test(newPatient.policyNumber)) {
+            tempErrors.policyNumber = "Полис ОМС должен состоять ровно из 16 цифр";
             isValid = false;
         }
 
@@ -111,18 +119,18 @@ const PatientsPage = () => {
 
     const handleCreate = async (e) => {
         e.preventDefault();
-        
+
         if (!validateForm()) {
-            return; 
+            return;
         }
 
         try {
             const formattedDate = dayjs(newPatient.birthDate).format('YYYY-MM-DD');
-            
+
             await api.post('/patients', { ...newPatient, birthDate: formattedDate });
-            
+
             setOpen(false);
-            setNewPatient({ firstName: '', lastName: '', middleName: '', birthDate: null, policyNumber: '' });
+            setNewPatient({ firstName: '', lastName: '', middleName: '', gender: 'MALE', birthDate: null, policyNumber: '' });
             setErrors({});
             fetchPatients();
         } catch (error) {
@@ -141,7 +149,7 @@ const PatientsPage = () => {
     return (
         <>
             <Navbar />
-            
+
             <div className="patients-container">
                 <div className="page-header">
                     <h1>Пациенты</h1>
@@ -153,8 +161,8 @@ const PatientsPage = () => {
 
                 <div className="search-wrapper">
                     <SearchIcon className="search-icon" fontSize="small" />
-                    <input 
-                        type="text" 
+                    <input
+                        type="text"
                         className="search-input"
                         placeholder="Поиск по фамилии или имени..."
                         value={searchQuery}
@@ -170,6 +178,7 @@ const PatientsPage = () => {
                                 <th>Фамилия</th>
                                 <th>Имя</th>
                                 <th>Отчество</th>
+                                <th>Пол</th>
                                 <th>Дата рождения</th>
                                 <th>Полис ОМС</th>
                                 <th style={{textAlign: 'right'}}>Действия</th>
@@ -182,10 +191,13 @@ const PatientsPage = () => {
                                     <td style={{fontWeight: 500}}>{patient.lastName}</td>
                                     <td>{patient.firstName}</td>
                                     <td>{patient.middleName}</td>
+                                    <td>
+                                        {patient.gender === 'MALE' ? 'Мужской' : (patient.gender === 'FEMALE' ? 'Женский' : 'Не указан')}
+                                    </td>
                                     <td>{dayjs(patient.birthDate).format('DD.MM.YYYY')}</td>
                                     <td>{patient.policyNumber}</td>
                                     <td style={{textAlign: 'right'}}>
-                                        <button 
+                                        <button
                                             className="btn-card"
                                             onClick={() => navigate(`/patients/${patient.id}`)}
                                         >
@@ -196,7 +208,7 @@ const PatientsPage = () => {
                             ))}
                             {patients.length === 0 && (
                                 <tr>
-                                    <td colSpan="7" style={{textAlign: 'center', padding: '2rem', color: '#9ca3af'}}>
+                                    <td colSpan="8" style={{textAlign: 'center', padding: '2rem', color: '#9ca3af'}}>
                                         Пациенты не найдены
                                     </td>
                                 </tr>
@@ -207,9 +219,9 @@ const PatientsPage = () => {
                     <div className="pagination-wrapper">
                         <div className="pagination-info">
                             Всего: {totalElements} | Страница {page + 1} из {totalPages || 1}
-                            <select 
-                                className="rows-select" 
-                                value={rowsPerPage} 
+                            <select
+                                className="rows-select"
+                                value={rowsPerPage}
                                 onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(0); }}
                             >
                                 <option value={5}>5 строк</option>
@@ -218,15 +230,15 @@ const PatientsPage = () => {
                             </select>
                         </div>
                         <div className="pagination-controls">
-                            <button 
-                                className="page-btn" 
+                            <button
+                                className="page-btn"
                                 disabled={page === 0}
                                 onClick={() => setPage(p => p - 1)}
                             >
                                 <ChevronLeftIcon fontSize="small" style={{verticalAlign: 'middle'}}/>
                             </button>
-                            <button 
-                                className="page-btn" 
+                            <button
+                                className="page-btn"
                                 disabled={page >= totalPages - 1}
                                 onClick={() => setPage(p => p + 1)}
                             >
@@ -246,40 +258,52 @@ const PatientsPage = () => {
                             <form onSubmit={handleCreate}>
                                 <div className="form-group">
                                     <label>Фамилия</label>
-                                    <input 
-                                        type="text" 
+                                    <input
+                                        type="text"
                                         className={`custom-input ${errors.lastName ? 'error' : ''}`}
-                                        value={newPatient.lastName} 
-                                        onChange={(e) => handleInputChange('lastName', e.target.value)} 
+                                        value={newPatient.lastName}
+                                        onChange={(e) => handleInputChange('lastName', e.target.value)}
                                     />
                                     {errors.lastName && <span className="error-message-small">{errors.lastName}</span>}
                                 </div>
 
                                 <div className="form-group">
                                     <label>Имя</label>
-                                    <input 
-                                        type="text" 
+                                    <input
+                                        type="text"
                                         className={`custom-input ${errors.firstName ? 'error' : ''}`}
-                                        value={newPatient.firstName} 
-                                        onChange={(e) => handleInputChange('firstName', e.target.value)} 
+                                        value={newPatient.firstName}
+                                        onChange={(e) => handleInputChange('firstName', e.target.value)}
                                     />
                                     {errors.firstName && <span className="error-message-small">{errors.firstName}</span>}
                                 </div>
 
                                 <div className="form-group">
                                     <label>Отчество</label>
-                                    <input 
-                                        type="text" 
-                                        className="custom-input" 
-                                        value={newPatient.middleName} 
-                                        onChange={(e) => handleInputChange('middleName', e.target.value)} 
+                                    <input
+                                        type="text"
+                                        className="custom-input"
+                                        value={newPatient.middleName}
+                                        onChange={(e) => handleInputChange('middleName', e.target.value)}
                                     />
                                 </div>
-                                
+
+                                <div className="form-group">
+                                    <label>Пол</label>
+                                        <select
+                                            className="custom-select"
+                                            value={newPatient.gender}
+                                            onChange={(e) => handleInputChange('gender', e.target.value)}
+                                        >
+                                            <option value="MALE">Мужской</option>
+                                            <option value="FEMALE">Женский</option>
+                                        </select>
+                                </div>
+
                                 <div className="form-group">
                                     <label>Дата рождения</label>
-                                    <DatePicker 
-                                        selected={newPatient.birthDate} 
+                                    <DatePicker
+                                        selected={newPatient.birthDate}
                                         onChange={(date) => handleInputChange('birthDate', date)}
                                         dateFormat="dd.MM.yyyy"
                                         locale="ru"
@@ -293,13 +317,14 @@ const PatientsPage = () => {
                                 </div>
 
                                 <div className="form-group">
-                                    <label>Номер полиса</label>
-                                    <input 
-                                        type="text" 
+                                    <label>Номер полиса ОМС</label>
+                                    <input
+                                        type="text"
                                         className={`custom-input ${errors.policyNumber ? 'error' : ''}`}
-                                        value={newPatient.policyNumber} 
-                                        onChange={(e) => handleInputChange('policyNumber', e.target.value)} 
-                                        placeholder="Только цифры"
+                                        value={newPatient.policyNumber}
+                                        onChange={(e) => handleInputChange('policyNumber', e.target.value)}
+                                        placeholder="16 цифр"
+                                        maxLength={16}
                                     />
                                     {errors.policyNumber && <span className="error-message-small">{errors.policyNumber}</span>}
                                 </div>

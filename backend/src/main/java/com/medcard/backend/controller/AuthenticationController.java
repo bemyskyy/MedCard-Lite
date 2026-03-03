@@ -34,7 +34,7 @@ public class AuthenticationController {
 
         String role = userDetails.getAuthorities().stream()
                 .findFirst()
-                .map(auth -> auth.getAuthority().replace("ROLE_", "")) // убираем префикс, если есть
+                .map(auth -> auth.getAuthority().replace("ROLE_", ""))
                 .orElse("USER");
 
         return ResponseEntity.ok(AuthenticationResponse.builder()

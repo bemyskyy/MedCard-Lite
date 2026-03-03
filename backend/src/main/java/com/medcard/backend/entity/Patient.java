@@ -24,6 +24,10 @@ public class Patient {
 
     private String middleName;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "gender")
+    private Gender gender;
+
     @Column(nullable = false)
     private LocalDate birthDate;
 

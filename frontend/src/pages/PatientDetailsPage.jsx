@@ -94,7 +94,11 @@ const PatientDetailsPage = () => {
                 <div className="patient-header-card">
                     <div className="patient-info">
                         <h1>{patient.lastName} {patient.firstName} {patient.middleName}</h1>
-                        <div className="patient-meta">
+                        <div className="patient-meta" style={{ flexWrap: 'wrap', gap: '1rem' }}>
+                            <span className="meta-item">
+                                <span className="meta-label">Пол:</span>
+                                {patient.gender === 'MALE' ? 'Мужской' : 'Женский'}
+                            </span>
                             <span className="meta-item">
                                 <span className="meta-label">Дата рождения:</span> 
                                 {dayjs(patient.birthDate).format('DD.MM.YYYY')}

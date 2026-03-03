@@ -22,4 +22,4 @@ springdoc:
 
 jwt:
   secret_key: "MySuperMegaDuperUltraLongestSecretKeyForEffectiveMobile"
-  expiration_time: 3600000
+  expiration_time: 18000000

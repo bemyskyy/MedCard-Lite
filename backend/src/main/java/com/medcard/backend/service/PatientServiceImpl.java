@@ -19,6 +19,7 @@ public class PatientServiceImpl implements PatientService {
         patient.setFirstName(dto.getFirstName());
         patient.setLastName(dto.getLastName());
         patient.setMiddleName(dto.getMiddleName());
+        patient.setGender(dto.getGender());
         patient.setBirthDate(dto.getBirthDate());
         patient.setPolicyNumber(dto.getPolicyNumber());
 
@@ -53,6 +54,7 @@ public class PatientServiceImpl implements PatientService {
         dto.setFirstName(patient.getFirstName());
         dto.setLastName(patient.getLastName());
         dto.setMiddleName(patient.getMiddleName());
+        dto.setGender(patient.getGender());
         dto.setBirthDate(patient.getBirthDate());
         dto.setPolicyNumber(patient.getPolicyNumber());
         return dto;
