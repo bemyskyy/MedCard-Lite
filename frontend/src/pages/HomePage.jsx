@@ -21,6 +21,7 @@ import AssessmentIcon from '@mui/icons-material/Assessment';
 import PieChartIcon from '@mui/icons-material/PieChart';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import TuneIcon from '@mui/icons-material/Tune';
 
 const HomePage = () => {
     const navigate = useNavigate();
@@ -179,7 +180,7 @@ const HomePage = () => {
                                 <AssessmentIcon color="primary" />
                                 Загруженность врачей
                             </h3>
-                            <div className="chart-container">
+                            <div className="chart-container" style={{ height: '250px' }}>
                                 <ResponsiveContainer width="100%" height="100%">
                                     <BarChart data={doctorStats}>
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -200,160 +201,181 @@ const HomePage = () => {
                             </div>
                         </div>
 
-                        <div className="dashboard-card">
-                            <div className="filters-header">
-                                <h3 className="card-title">
-                                    <PieChartIcon color="action" />
-                                    Топ диагнозов
+                        <div className="dashboard-card" style={{ borderLeft: '4px solid var(--primary-color)' }}>
+                            <div className="filters-header" style={{ marginBottom: '1rem' }}>
+                                <h3 className="card-title" style={{ margin: 0 }}>
+                                    <TuneIcon color="primary" />
+                                    Параметры аналитики
                                 </h3>
+                                <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                                    Применяется к диагнозам и журналу
+                                </span>
                             </div>
 
-                            <div className="filters-panel">
-                                <div className="filters-grid">
-                                    <div className="filter-group">
-                                        <label>Пол</label>
-                                        <div className="gender-toggle-group">
-                                            <button
-                                                type="button"
-                                                className={`gender-toggle-btn ${filters.gender === '' ? 'active' : ''}`}
-                                                onClick={() => setFilters({ ...filters, gender: '' })}
-                                            >
-                                                <WcIcon fontSize="small" /> Все
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className={`gender-toggle-btn ${filters.gender === 'MALE' ? 'active' : ''}`}
-                                                onClick={() => setFilters({ ...filters, gender: 'MALE' })}
-                                            >
-                                                <MaleIcon fontSize="small" /> М
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className={`gender-toggle-btn ${filters.gender === 'FEMALE' ? 'active' : ''}`}
-                                                onClick={() => setFilters({ ...filters, gender: 'FEMALE' })}
-                                            >
-                                                <FemaleIcon fontSize="small" /> Ж
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="filter-group">
-                                        <label>Период с</label>
-                                        <input type="date" name="startDate" className="filter-input" value={filters.startDate} onChange={handleFilterChange} />
-                                    </div>
-                                    <div className="filter-group">
-                                        <label>Период по</label>
-                                        <input type="date" name="endDate" className="filter-input" value={filters.endDate} onChange={handleFilterChange} />
-                                    </div>
-                                    <div className="filter-group">
-                                        <label>Возраст от</label>
-                                        <input type="number" name="minAge" min="0" max="150" className="filter-input" placeholder="Напр. 18" value={filters.minAge} onChange={handleFilterChange} />
-                                    </div>
-                                    <div className="filter-group">
-                                        <label>Возраст до</label>
-                                        <input type="number" name="maxAge" min="0" max="150" className="filter-input" placeholder="Напр. 65" value={filters.maxAge} onChange={handleFilterChange} />
+                            <div className="filters-grid">
+                                <div className="filter-group">
+                                    <label>Пол</label>
+                                    <div className="gender-toggle-group">
+                                        <button
+                                            type="button"
+                                            className={`gender-toggle-btn ${filters.gender === '' ? 'active' : ''}`}
+                                            onClick={() => setFilters({ ...filters, gender: '' })}
+                                        >
+                                            <WcIcon fontSize="small" /> Все
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={`gender-toggle-btn ${filters.gender === 'MALE' ? 'active' : ''}`}
+                                            onClick={() => setFilters({ ...filters, gender: 'MALE' })}
+                                        >
+                                            <MaleIcon fontSize="small" /> М
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={`gender-toggle-btn ${filters.gender === 'FEMALE' ? 'active' : ''}`}
+                                            onClick={() => setFilters({ ...filters, gender: 'FEMALE' })}
+                                        >
+                                            <FemaleIcon fontSize="small" /> Ж
+                                        </button>
                                     </div>
                                 </div>
-                                <div className="filters-actions">
-                                    <button className="action-btn btn-outline" onClick={resetFilters}>
-                                        <RestartAltIcon fontSize="small" /> Сбросить
-                                    </button>
-                                    <button className="action-btn btn-primary" onClick={applyFilters}>
-                                        <FilterAltIcon fontSize="small" /> Применить
-                                    </button>
+                                <div className="filter-group">
+                                    <label>Период с</label>
+                                    <input type="date" name="startDate" className="filter-input" value={filters.startDate} onChange={handleFilterChange} />
+                                </div>
+                                <div className="filter-group">
+                                    <label>Период по</label>
+                                    <input type="date" name="endDate" className="filter-input" value={filters.endDate} onChange={handleFilterChange} />
+                                </div>
+                                <div className="filter-group">
+                                    <label>Возраст от</label>
+                                    <input type="number" name="minAge" min="0" max="150" className="filter-input" placeholder="Напр. 18" value={filters.minAge} onChange={handleFilterChange} />
+                                </div>
+                                <div className="filter-group">
+                                    <label>Возраст до</label>
+                                    <input type="number" name="maxAge" min="0" max="150" className="filter-input" placeholder="Напр. 65" value={filters.maxAge} onChange={handleFilterChange} />
                                 </div>
                             </div>
-
-                            <div className="chart-container">
-                                {diagnosisStats.length > 0 ? (
-                                    <ResponsiveContainer width="100%" height="100%">
-                                        <PieChart>
-                                            <Pie
-                                                data={diagnosisStats}
-                                                cx="50%"
-                                                cy="50%"
-                                                innerRadius={60}
-                                                outerRadius={80}
-                                                paddingAngle={5}
-                                                dataKey="value"
-                                                nameKey="label"
-                                                isAnimationActive={true}
-                                                animationDuration={1200}
-                                                animationBegin={300}
-                                            >
-                                                {diagnosisStats.map((entry, index) => (
-                                                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                                                ))}
-                                            </Pie>
-                                            <Tooltip />
-                                            <Legend verticalAlign="bottom" height={36}/>
-                                        </PieChart>
-                                    </ResponsiveContainer>
-                                ) : (
-                                    <div className="empty-chart">Нет данных по заданным фильтрам</div>
-                                )}
+                            <div className="filters-actions" style={{ paddingBottom: 0, marginTop: '1rem' }}>
+                                <button className="action-btn btn-outline" onClick={resetFilters}>
+                                    <RestartAltIcon fontSize="small" /> Сбросить
+                                </button>
+                                <button className="action-btn btn-primary" onClick={applyFilters}>
+                                    <FilterAltIcon fontSize="small" /> Применить
+                                </button>
                             </div>
                         </div>
 
-                        <div className="dashboard-card">
-                           <div className="filters-header">
-                               <h3 className="card-title">
-                                   <DescriptionIcon color="primary" />
-                                   Журнал обращений
-                               </h3>
-                               <button
-                                   className="action-btn btn-outline csv-btn"
-                                   onClick={exportHistoryToCSV}
-                               >
-                                   <FileDownloadIcon fontSize="small" />
-                                   Скачать CSV
-                               </button>
-                           </div>
-                            <div className="table-wrapper" style={{ overflowX: 'auto' }}>
-                                <table className="patients-table" style={{ width: '100%', minWidth: '600px' }}>
-                                    <thead>
-                                        <tr>
-                                            <th style={{ textAlign: 'left', padding: '1rem 0.5rem' }}>Дата и время</th>
-                                            <th style={{ textAlign: 'left', padding: '1rem 0.5rem' }}>Пациент</th>
-                                            <th style={{ textAlign: 'left', padding: '1rem 0.5rem' }}>Диагноз</th>
-                                            <th style={{ textAlign: 'left', padding: '1rem 0.5rem' }}>Лечащий врач</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {visitHistory.slice(0, 10).map((visit, index) => (
-                                            <tr key={visit.visitId || index} style={{ borderBottom: '1px solid var(--nav-border)' }}>
-                                                <td style={{ padding: '1rem 0.5rem', color: 'var(--text-secondary)' }}>
-                                                    {dayjs(visit.visitDate).format('DD.MM.YYYY HH:mm')}
-                                                </td>
-                                                <td style={{ padding: '1rem 0.5rem', fontWeight: 500 }}>
-                                                    {visit.patientFullName}
-                                                </td>
-                                                <td style={{ padding: '1rem 0.5rem' }}>
-                                                    <span style={{
-                                                        backgroundColor: '#fef3c7',
-                                                        color: '#d97706',
-                                                        padding: '4px 8px',
-                                                        borderRadius: '12px',
-                                                        fontSize: '0.85rem',
-                                                        fontWeight: 600
-                                                    }}>
-                                                        {visit.diagnosis}
-                                                    </span>
-                                                </td>
-                                                <td style={{ padding: '1rem 0.5rem' }}>
-                                                    {visit.doctorName}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                        {visitHistory.length === 0 && (
-                                            <tr>
-                                                <td colSpan="4" style={{ textAlign: 'center', padding: '2rem', color: '#9ca3af' }}>
-                                                    Записи по заданным фильтрам не найдены
-                                                </td>
-                                            </tr>
-                                        )}
-                                    </tbody>
-                                </table>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+
+                            <div className="dashboard-card" style={{ marginBottom: 0 }}>
+                                <div className="filters-header">
+                                    <h3 className="card-title" style={{ margin: 0 }}>
+                                        <PieChartIcon color="action" />
+                                        Топ диагнозов по выбранным параметрам
+                                    </h3>
+                                    <button
+                                        className="action-btn btn-outline csv-btn"
+                                        onClick={exportToCSV}
+                                    >
+                                        <FileDownloadIcon fontSize="small" />
+                                        CSV сводка
+                                    </button>
+                                </div>
+
+                                <div className="chart-container" style={{ height: '300px', marginTop: '1rem' }}>
+                                    {diagnosisStats.length > 0 ? (
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <PieChart>
+                                                <Pie
+                                                    data={diagnosisStats}
+                                                    cx="50%"
+                                                    cy="50%"
+                                                    innerRadius={60}
+                                                    outerRadius={80}
+                                                    paddingAngle={5}
+                                                    dataKey="value"
+                                                    nameKey="label"
+                                                    isAnimationActive={true}
+                                                    animationDuration={1200}
+                                                    animationBegin={300}
+                                                >
+                                                    {diagnosisStats.map((entry, index) => (
+                                                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                                    ))}
+                                                </Pie>
+                                                <Tooltip />
+                                                <Legend verticalAlign="bottom" height={36}/>
+                                            </PieChart>
+                                        </ResponsiveContainer>
+                                    ) : (
+                                        <div className="empty-chart">Нет данных по заданным фильтрам</div>
+                                    )}
+                                </div>
                             </div>
+
+                            <div className="dashboard-card" style={{ marginBottom: 0 }}>
+                               <div className="filters-header">
+                                   <h3 className="card-title" style={{ margin: 0 }}>
+                                       <DescriptionIcon color="primary" />
+                                       Детальный журнал обращений
+                                   </h3>
+                                   <button
+                                       className="action-btn btn-outline csv-btn"
+                                       onClick={exportHistoryToCSV}
+                                   >
+                                       <FileDownloadIcon fontSize="small" />
+                                       CSV сводка
+                                   </button>
+                               </div>
+                                <div className="table-wrapper" style={{ overflowX: 'auto', marginTop: '1rem' }}>
+                                    <table className="patients-table" style={{ width: '100%', minWidth: '600px' }}>
+                                        <thead>
+                                            <tr>
+                                                <th style={{ textAlign: 'left', padding: '1rem 0.5rem' }}>Дата и время</th>
+                                                <th style={{ textAlign: 'left', padding: '1rem 0.5rem' }}>Пациент</th>
+                                                <th style={{ textAlign: 'left', padding: '1rem 0.5rem' }}>Диагноз</th>
+                                                <th style={{ textAlign: 'left', padding: '1rem 0.5rem' }}>Лечащий врач</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {visitHistory.slice(0, 10).map((visit, index) => (
+                                                <tr key={visit.visitId || index} style={{ borderBottom: '1px solid var(--nav-border)' }}>
+                                                    <td style={{ padding: '1rem 0.5rem', color: 'var(--text-secondary)' }}>
+                                                        {dayjs(visit.visitDate).format('DD.MM.YYYY HH:mm')}
+                                                    </td>
+                                                    <td style={{ padding: '1rem 0.5rem', fontWeight: 500 }}>
+                                                        {visit.patientFullName}
+                                                    </td>
+                                                    <td style={{ padding: '1rem 0.5rem' }}>
+                                                        <span style={{
+                                                            backgroundColor: '#fef3c7',
+                                                            color: '#d97706',
+                                                            padding: '4px 8px',
+                                                            borderRadius: '12px',
+                                                            fontSize: '0.85rem',
+                                                            fontWeight: 600
+                                                        }}>
+                                                            {visit.diagnosis}
+                                                        </span>
+                                                    </td>
+                                                    <td style={{ padding: '1rem 0.5rem' }}>
+                                                        {visit.doctorName}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            {visitHistory.length === 0 && (
+                                                <tr>
+                                                    <td colSpan="4" style={{ textAlign: 'center', padding: '2rem', color: '#9ca3af' }}>
+                                                        Записи по заданным фильтрам не найдены
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
                         </div>
 
                     </div>
